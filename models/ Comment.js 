@@ -1,0 +1,20 @@
+const mongoose = require('mongoose');
+
+// 定义评论结构
+const commentSchema = new mongoose.Schema({
+  content: { 
+    type: String, 
+    required: true // 评论内容为必填项
+  },
+  category: { 
+    type: String, 
+    required: true, 
+    enum: ['female', 'male'] // 评论类别
+  },
+  createdAt: { 
+    type: Date, 
+    default: Date.now // 评论时间
+  }
+});
+
+module.exports = mongoose.model('Comment', commentSchema);

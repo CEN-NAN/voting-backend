@@ -1,0 +1,33 @@
+const express = require('express');
+const router = express.Router();
+const Vote = require('../models/Vote');
+const Candidate = require('../models/Candidate');
+
+// 提交投票
+router.post('/', async (req, res) => {
+  try {
+    const { userId, candidateId, category } = req.body;
+    
+    // 检查是否已投票
+    const existingVote = await Vote.findOne({ userId, category });
+    if (existingVote) {
+      return res.status(400).json({ error: '你已经投过票了' });
+    }
+    
+    // 记录投票
+    const newVote = new Vote({ userId, candidateId, category });
+    await newVote.save();
+    
+    // 更新候选人票数（+1）
+    await Candidate.findByIdAndUpdate(
+      candidateId,
+      { $inc: { votes: 1 } }
+    );
+    
+    res.status(201).json({ message: '投票成功' });
+  } catch (err) {
+    res.status(400).json({ error: '投票失败' });
+  }
+});
+
+module.exports = router;

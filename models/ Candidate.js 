@@ -1,0 +1,29 @@
+const mongoose = require('mongoose');
+
+// 定义候选人数据结构
+const candidateSchema = new mongoose.Schema({
+  name: { 
+    type: String, 
+    required: true // 姓名为必填项
+  },
+  description: { 
+    type: String, 
+    default: '' // 简介默认为空
+  },
+  category: { 
+    type: String, 
+    required: true, 
+    enum: ['female', 'male'] // 只能是female（校花）或male（校草）
+  },
+  votes: { 
+    type: Number, 
+    default: 0 // 票数默认为0
+  },
+  addedAt: { 
+    type: Date, 
+    default: Date.now // 添加时间默认为当前时间
+  }
+});
+
+// 导出模型
+module.exports = mongoose.model('Candidate', candidateSchema);

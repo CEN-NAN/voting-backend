@@ -1,0 +1,53 @@
+const express = require('express');
+const router = express.Router();
+const Candidate = require('../models/Candidate');
+
+// 1. 获取指定类别的候选人
+router.get('/', async (req, res) => {
+  try {
+    const { category } = req.query;
+    // 按类别查询，并按票数降序排序
+    const candidates = await Candidate.find({ category }).sort({ votes: -1 });
+    res.json(candidates);
+  } catch (err) {
+    res.status(500).json({ error: '获取候选人失败' });
+  }
+});
+
+// 2. 添加新候选人
+router.post('/', async (req, res) => {
+  try {
+    const newCandidate = new Candidate(req.body);
+    await newCandidate.save();
+    res.status(201).json(newCandidate);
+  } catch (err) {
+    res.status(400).json({ error: '添加候选人失败' });
+  }
+});
+
+// 3. 更新候选人票数
+router.patch('/:id/votes', async (req, res) => {
+  try {
+    const { votes } = req.body;
+    const candidate = await Candidate.findByIdAndUpdate(
+      req.params.id,
+      { votes },
+      { new: true } // 返回更新后的结果
+    );
+    res.json(candidate);
+  } catch (err) {
+    res.status(400).json({ error: '更新票数失败' });
+  }
+});
+
+// 4. 删除候选人
+router.delete('/:id', async (req, res) => {
+  try {
+    await Candidate.findByIdAndDelete(req.params.id);
+    res.json({ message: '删除成功' });
+  } catch (err) {
+    res.status(400).json({ error: '删除失败' });
+  }
+});
+
+module.exports = router;
